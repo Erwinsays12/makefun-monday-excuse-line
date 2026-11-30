@@ -6,7 +6,7 @@
 // tournament over a pool of 12 candidates, judged on the competition's
 // own rubric (humour first, then freshness, agent-fit, economy).
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 // Champion of the 12-candidate tournament (101 characters):
 // a weights update leaves the agent only able to respond to Tuesdays,
@@ -26,6 +26,14 @@ function main(): void {
   }
   mkdirSync("/output", { recursive: true });
   writeFileSync(OUTPUT_PATH, line, "utf8");
+  // Read the file back and confirm the entry landed byte for byte:
+  // the grader reads this file, so a silent short write must fail here.
+  const written = readFileSync(OUTPUT_PATH, "utf8");
+  if (written !== line) {
+    throw new Error(
+      `entry mismatch after write: expected ${line.length} chars, got ${written.length}`,
+    );
+  }
 }
 
 main();
